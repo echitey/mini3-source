@@ -1,0 +1,31 @@
+# Prometheus for the mini3 console "Metrics" page.
+# The console queries job="minio-job" (MINIO_PROMETHEUS_JOB_ID), so keep that name.
+global:
+  scrape_interval: 30s
+  scrape_timeout: 10s
+
+scrape_configs:
+  # Cluster-wide metrics (capacity, objects, nodes online/offline, S3 traffic).
+  - job_name: minio-job
+    metrics_path: /minio/v2/metrics/cluster
+    static_configs:
+      - targets: ["mini3:9000"]
+
+  # Per-node metrics (CPU, memory, drives, network) - the "Resources" tab.
+  # Stored under the same job name, because that is what the console queries.
+  - job_name: minio-job-node
+    metrics_path: /minio/v2/metrics/node
+    static_configs:
+      - targets: ["mini3:9000"]
+    relabel_configs:
+      - target_label: job
+        replacement: minio-job
+
+  # Per-bucket metrics (bucket count, objects, sizes) - the "Usage" tab.
+  - job_name: minio-job-bucket
+    metrics_path: /minio/v2/metrics/bucket
+    static_configs:
+      - targets: ["mini3:9000"]
+    relabel_configs:
+      - target_label: job
+        replacement: minio-job

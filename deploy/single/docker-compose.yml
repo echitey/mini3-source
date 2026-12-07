@@ -1,0 +1,67 @@
+# mini3 - single server (one node, one drive) with Prometheus for the console metrics.
+#
+#   cp .env.example .env      # then set real credentials
+#   docker compose up -d
+#
+#   S3 API:   http://localhost:9000
+#   Console:  http://localhost:9001
+#
+# Good for development, small installs and evaluation. A single drive has no
+# redundancy: use deploy/distributed for data that must survive a drive or node failure.
+
+name: mini3
+
+services:
+  mini3:
+    image: ${MINI3_IMAGE:-ghcr.io/echitey/mini3}:${MINI3_TAG:-latest}
+    restart: unless-stopped
+    command: ["minio", "server", "/data", "--console-address", ":9001"]
+    ports:
+      - "${MINI3_API_PORT:-9000}:9000"
+      - "${MINI3_CONSOLE_PORT:-9001}:9001"
+    environment:
+      MINIO_ROOT_USER: ${MINI3_ROOT_USER:?set MINI3_ROOT_USER in .env}
+      MINIO_ROOT_PASSWORD: ${MINI3_ROOT_PASSWORD:?set MINI3_ROOT_PASSWORD in .env}
+      # Console "Metrics" tabs (Usage, Traffic, Resources) read from this Prometheus.
+      MINIO_PROMETHEUS_URL: http://prometheus:9090
+      MINIO_PROMETHEUS_JOB_ID: minio-job
+      # Lets Prometheus scrape /minio/v2/metrics without a token. The metrics carry
+      # no object data, but they do reveal sizes and counts: keep port 9000 off the
+      # public internet, or switch to "jwt" (see docs/OPERATIONS.md).
+      MINIO_PROMETHEUS_AUTH_TYPE: public
+      # Public URL of the console, when it sits behind a proxy/domain (optional).
+      MINIO_BROWSER_REDIRECT_URL: ${MINI3_CONSOLE_URL:-}
+    volumes:
+      - mini3-data:/data
+    healthcheck:
+      # The image has no curl/wget: plain bash HTTP request to the liveness endpoint.
+      test:
+        - CMD
+        - bash
+        - -c
+        - 'exec 3<>/dev/tcp/127.0.0.1/9000 && printf "GET /minio/health/live HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n" >&3 && read -r l <&3 && [[ $$l == *" 200 "* ]]'
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=${PROMETHEUS_RETENTION:-15d}
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      - mini3
+    # Not published: only the console (inside this network) needs it.
+    # Uncomment to open the Prometheus UI on http://localhost:9090
+    # ports:
+    #   - "9090:9090"
+
+volumes:
+  mini3-data:
+  prometheus-data:

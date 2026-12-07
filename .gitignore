@@ -1,0 +1,6 @@
+
+.env
+dist/
+
+# Local server data (README: minio server .\data)
+/data/

@@ -1,0 +1,51 @@
+# Playwright Data
+portal-ui/storage/
+portal-ui/playwright/.auth/admin.json
+
+# Report from Playwright
+portal-ui/playwright-report/
+
+# Coverage from Playwright
+portal-ui/.nyc_output/
+
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+.DS_Store
+*.swp
+*.orig
+
+# Test binary, build with `go test -c`
+*.test
+
+.idea/
+
+# Output of the go coverage tool, specifically when used with LiteIDE
+*.out
+
+# Ignore executables
+target/
+!pkg/logger/target/
+console
+!console/
+
+dist/
+
+# Ignore node_modules
+
+portal-ui/node_modules/
+
+# Ignore tls cert and key
+private.key
+public.crt
+
+# Ignore VsCode files
+.vscode/
+*.code-workspace
+*~
+.eslintcache
+# vendored UI library: its prebuilt dist must be tracked
+!portal-ui/third_party/mds/dist/

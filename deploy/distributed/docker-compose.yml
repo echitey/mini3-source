@@ -1,0 +1,88 @@
+# mini3 - distributed: 4 nodes x 2 drives (erasure coded), nginx in front, Prometheus.
+#
+#   cp .env.example .env      # then set real credentials
+#   docker compose up -d
+#
+#   S3 API:   http://localhost:9000   (nginx, load-balanced over the 4 nodes)
+#   Console:  http://localhost:9001
+#
+# Survives the loss of a node or several drives. This file runs all 4 nodes on ONE
+# machine, which is useful to test and learn the setup; for real fault tolerance put
+# each node on its own machine (same command, hostnames pointing at those machines,
+# see docs/INSTALL.md).
+
+name: mini3-distributed
+
+x-mini3-node: &mini3-node
+  image: ${MINI3_IMAGE:-ghcr.io/echitey/mini3}:${MINI3_TAG:-latest}
+  restart: unless-stopped
+  # Every node gets the same command: the full list of nodes and drives.
+  command: ["minio", "server", "--console-address", ":9001", "http://mini3-{1...4}/data{1...2}"]
+  environment:
+    MINIO_ROOT_USER: ${MINI3_ROOT_USER:?set MINI3_ROOT_USER in .env}
+    MINIO_ROOT_PASSWORD: ${MINI3_ROOT_PASSWORD:?set MINI3_ROOT_PASSWORD in .env}
+    MINIO_PROMETHEUS_URL: http://prometheus:9090
+    MINIO_PROMETHEUS_JOB_ID: minio-job
+    MINIO_PROMETHEUS_AUTH_TYPE: public # see the note in deploy/single/docker-compose.yml
+  healthcheck:
+    # The image has no curl/wget: plain bash HTTP request to the liveness endpoint.
+    test:
+      - CMD
+      - bash
+      - -c
+      - 'exec 3<>/dev/tcp/127.0.0.1/9000 && printf "GET /minio/health/live HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n" >&3 && read -r l <&3 && [[ $$l == *" 200 "* ]]'
+    interval: 30s
+    timeout: 5s
+    retries: 3
+    start_period: 30s
+
+services:
+  mini3-1:
+    <<: *mini3-node
+    hostname: mini3-1
+    volumes: [mini3-1-data1:/data1, mini3-1-data2:/data2]
+  mini3-2:
+    <<: *mini3-node
+    hostname: mini3-2
+    volumes: [mini3-2-data1:/data1, mini3-2-data2:/data2]
+  mini3-3:
+    <<: *mini3-node
+    hostname: mini3-3
+    volumes: [mini3-3-data1:/data1, mini3-3-data2:/data2]
+  mini3-4:
+    <<: *mini3-node
+    hostname: mini3-4
+    volumes: [mini3-4-data1:/data1, mini3-4-data2:/data2]
+
+  nginx:
+    image: nginx:1.31.10-alpine
+    restart: unless-stopped
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "${MINI3_API_PORT:-9000}:9000"
+      - "${MINI3_CONSOLE_PORT:-9001}:9001"
+    depends_on: [mini3-1, mini3-2, mini3-3, mini3-4]
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=${PROMETHEUS_RETENTION:-15d}
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    depends_on: [mini3-1, mini3-2, mini3-3, mini3-4]
+
+volumes:
+  mini3-1-data1:
+  mini3-1-data2:
+  mini3-2-data1:
+  mini3-2-data2:
+  mini3-3-data1:
+  mini3-3-data2:
+  mini3-4-data1:
+  mini3-4-data2:
+  prometheus-data:

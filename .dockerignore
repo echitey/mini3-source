@@ -1,0 +1,16 @@
+**/.git
+**/node_modules
+dist/
+*.exe
+
+# not needed to compile the server
+minio/docs/
+minio/helm/
+minio/helm-releases/
+minio/index.yaml
+console/portal-ui/src/
+console/portal-ui/e2e/
+console/portal-ui/tests/
+console/integration/
+console/replication/
+console/sso-integration/

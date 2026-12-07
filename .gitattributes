@@ -1,0 +1,14 @@
+# Line endings: LF everywhere, on every OS (overrides core.autocrlf).
+# Builds must produce identical bytes on Windows and on Linux CI, otherwise the
+# vendor freshness check fails (minio/vendor contains a copy of console/).
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Vendored Go modules are stored byte-for-byte as "go mod vendor" writes them
+# (some upstream files use CRLF).
+minio/vendor/**   -text
+console/vendor/** -text
