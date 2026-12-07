@@ -22,7 +22,7 @@ export const PRODUCT_NAME = "mini3";
 // SOURCE_URL matters for the AGPL (section 13): people who use mini3 over the
 // network must be offered its source code. Point it at a place they can reach
 // (a public mirror, or a page explaining how to request the source).
-export const SOURCE_URL = "";
+export const SOURCE_URL = "https://github.com/echitey/mini3-source";
 export const SUPPORT_URL = "";
 
 export const AGPL_URL = "https://www.gnu.org/licenses/agpl-3.0.html";

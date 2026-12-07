@@ -27,13 +27,11 @@ Related clean-up (S): the remaining SUBNET screens and texts
 (`screens/Console/Support/*`, `screens/Console/License/*`, `pkg/subnet`) are no
 longer reachable from the menu; delete them once the tools above work without them.
 
-## 2. Publish the source for AGPL compliance: S, needs a decision
+## 2. ~~Publish the source for AGPL compliance~~: done in 1.0.1
 
-AGPL section 13: users of mini3 over a network must be offered the source. The
-repository is private, so the login page has no "Source code" link yet.
-Options: a public mirror (e.g. a public GitHub repository updated on each
-release), or a page explaining how clients can request the source. Then set
-`SOURCE_URL` in `console/portal-ui/src/branding.ts`.
+Each release's source is pushed to the public
+[echitey/mini3-source](https://github.com/echitey/mini3-source) (CI job
+`source-mirror`), and the login page links to it (`SOURCE_URL`).
 
 ## 3. Command-line admin client (`mc`): M
 

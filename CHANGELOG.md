@@ -3,6 +3,13 @@
 All notable changes to mini3. Versions follow `MAJOR.MINOR.PATCH`
 (see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#releasing)).
 
+## 1.0.1 - 2026-12-07
+
+### Added
+- Source code of every release in the public repository
+  [echitey/mini3-source](https://github.com/echitey/mini3-source) (AGPL), linked
+  from the console login page ("Source code").
+
 ## 1.0.0 - 2026-12-07
 
 First release of mini3: MinIO server with the MinIO Console embedded, built

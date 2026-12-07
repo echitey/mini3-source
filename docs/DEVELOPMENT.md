@@ -146,7 +146,9 @@ Cost: about 40 Actions minutes per push to `main` (private repository quota).
    git tag v1.0.0
    git push origin v1.0.0
    ```
-4. CI publishes `ghcr.io/echitey/mini3:1.0.0` and `:latest`.
+4. CI publishes `ghcr.io/echitey/mini3:1.0.0` and `:latest`, then pushes the
+   source snapshot of the tag to the public `echitey/mini3-source` (AGPL; see
+   the `source-mirror` job). Check that both appeared.
 
 Versioning: `MAJOR.MINOR.PATCH`: patch for fixes/security updates, minor for
 features, major for changes that need action from clients.
